@@ -1,50 +1,75 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: 0.0.0 → 0.1.0
+- Added sections: Core Principles (all five), Additional Constraints, Development Workflow, Governance
+- Removed sections: none
+- Modified principles: none (initial fill)
+- Templates requiring updates:
+  - .specify/templates/plan-template.md ✅ no constitution-specific agent references to update
+  - .specify/templates/spec-template.md ✅ no outdated references found
+  - .specify/templates/tasks-template.md ✅ no outdated references found
+  - .specify/templates/agent-file-template.md ✅ no outdated references found
+  - .specify/templates/checklist-template.md ✅ no outdated references found
+- Follow-up TODOs:
+  - TODO(RATIFICATION_DATE): original adoption date is unknown; set to project creation date when known
+-->
+
+# 20-20-20 Pop-up Reminder Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Rust by Default
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All production code for this project is written in Rust. Rust is the primary language for the daemon, the GUI pop-up, tests, and build tooling unless a different language is explicitly justified and documented.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: Rust gives memory safety without a garbage collector, produces small native binaries, and is a natural fit for a lightweight Linux background service and GUI utility. A single language keeps the toolchain, dependency tree, and mental model simple.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. No File Deletion Without Explicit Permission
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+No tool, script, or automated process may delete, truncate, or otherwise destroy user files, source files, build artifacts, or configuration files without first receiving explicit permission from the user. "Explicit permission" means an affirmative response to a direct, unambiguous prompt that names what will be deleted and why, or a user-initiated command whose sole purpose is deletion.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: Accidental data loss is catastrophic and irreversible. This rule applies to AI agents, build scripts, cleanup helpers, test harnesses, and extension hooks. The only safe delete is one the user clearly requested.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Lightweight and Minimal Dependencies
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The application must stay lightweight. Binary size, memory use, startup time, and dependency count are all budgeted. Prefer the standard library and small, well-maintained crates. Avoid heavy UI frameworks or runtime environments that pull in large transitive dependencies.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: The feature is described as a "lightweight linux application" and a background service. Every extra dependency increases compile time, attack surface, installation size, and long-term maintenance burden.
+
+### IV. Test-First for Core Behavior
+
+Core timer and scheduling behavior is developed test-first. Tests for the 20-minute interval, the 20-second countdown, and the auto-close behavior are written before or alongside the implementation. GUI shell tests may follow the core logic, but the timer correctness is non-negotiable.
+
+Rationale: Timer drift and missed reminders are hard to notice in manual testing. Automated tests make the time-based contract explicit and protect against regressions in scheduling logic.
+
+### V. Background Service That Respects the User Session
+
+The reminder runs as a user-level background service and integrates cleanly with the desktop session. It starts on session login, does not require root privileges for normal operation, and degrades gracefully when the display server is unavailable.
+
+Rationale: A user-level service is the right scope for an eye-care reminder. Requiring root or system-wide installation would make the tool heavier and riskier than necessary.
+
+## Additional Constraints
+
+- Target platform: Linux desktop environments with X11 or Wayland support.
+- Build system: Cargo and standard Rust tooling.
+- Packaging: Provide a simple systemd user-unit for auto-start, but keep manual launch as an option.
+- Licensing: Code is open source; document the chosen license in the repository root.
+
+## Development Workflow
+
+- Each feature is specified under `specs/` before implementation.
+- Changes are made on feature branches named with the configured numbering scheme.
+- All code is reviewed against this constitution before merge.
+- Tests run via `cargo test` and must pass before a feature is considered complete.
+- Documentation (README, quickstart, and in-code docs) is updated with each meaningful change.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the highest authority for project decisions. It supersedes individual preferences, dependencies, and tooling defaults.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- Amendments require an updated constitution file, a version bump, and a short rationale.
+- Versioning follows semantic versioning: MAJOR for breaking governance changes, MINOR for new principles or sections, PATCH for wording and typo fixes.
+- Compliance is checked during planning and code review.
+- Any exception must be documented in the implementation plan with the reason the simpler alternative was rejected.
+
+**Version**: 0.1.0 | **Ratified**: TODO(RATIFICATION_DATE) | **Last Amended**: 2026-06-14
