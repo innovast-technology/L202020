@@ -100,11 +100,11 @@ Single Rust project: `src/`, `tests/`, `systemd/`, `assets/` at repository root.
 
 ### Implementation for User Story 3
 
-- [ ] T023 [US3] Create `systemd/20-20-20-popup.service` user unit with `WantedBy=default.target`
-- [ ] T024 [US3] Implement `SIGTERM`/`SIGINT` graceful shutdown in `src/main.rs`
-- [ ] T025 [US3] Handle display-server unavailability in `src/popup.rs` by logging and skipping the reminder
+- [x] T023 [US3] Create `systemd/20-20-20-popup.service` user unit with `WantedBy=default.target`
+- [x] T024 [US3] Implement `SIGTERM`/`SIGINT` graceful shutdown in `src/main.rs`
+- [x] T025 [US3] Handle display-server unavailability in `src/popup.rs` by logging and skipping the reminder
 - [ ] T026 [US3] Update `quickstart.md` with install/enable commands
-- [ ] T027 [US3] Add optional `assets/20-20-20-popup.desktop` autostart file
+- [x] T027 [US3] Add optional `assets/20-20-20-popup.desktop` autostart file
 
 **Checkpoint**: All user stories should now be independently functional.
 
@@ -116,7 +116,7 @@ Single Rust project: `src/`, `tests/`, `systemd/`, `assets/` at repository root.
 
 - [ ] T028 [P] Update `README.md` with project purpose, build, and install instructions
 - [ ] T029 [P] Verify all success criteria in `spec.md` are measurable and add any missing metrics to tests
-- [ ] T030 Run `cargo test && cargo clippy` and fix warnings
+- [x] T030 Run `cargo test && cargo clippy` and fix warnings
 - [ ] T031 [P] Validate `quickstart.md` by following its build and run steps
 - [ ] T032 Update `AGENTS.md` if technology choices changed during implementation
 

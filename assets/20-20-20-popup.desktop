@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=20-20-20 Eye Reminder
 Comment=Look 20 feet away for 20 seconds every 20 minutes
-Exec=%h/.cargo/bin/twenty-twenty-twenty-popup daemon
+Exec=/home/%u/.cargo/bin/twenty-twenty-twenty-popup daemon
 Type=Application
 Terminal=false
 X-GNOME-Autostart-enabled=true
