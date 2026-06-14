@@ -16,7 +16,7 @@ pub fn show_popup(seconds: u8) {
             .build();
 
         let label = gtk4::Label::builder()
-            .label(&format!("Look 20 feet away for {} seconds", seconds))
+            .label(format!("Look 20 feet away for {} seconds", seconds))
             .build();
         label.add_css_class("title-2");
 
