@@ -32,13 +32,10 @@ impl Daemon {
 
     /// Run the scheduling loop until a shutdown signal is received.
     pub async fn run(self) -> Result<()> {
-        let (tx, mut rx) = mpsc::channel::<()>(1);
+        let (_tx, _rx) = mpsc::channel::<()>(1);
 
         let mut timer = ReminderTimer::new(self.config);
         timer.start();
-
-        let work = self.config.work_duration;
-        let rest = self.config.rest_duration;
 
         let popup_config = self.config;
 

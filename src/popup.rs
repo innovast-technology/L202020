@@ -55,6 +55,7 @@ mod tests {
     #[test]
     fn popup_duration_matches_argument() {
         // Headless unit check: ensure the function accepts a u8 duration.
-        assert_eq!(show_popup as fn(u8), show_popup);
+        let f: fn(u8) = show_popup;
+        assert!(std::ptr::fn_addr_eq(f, show_popup));
     }
 }
