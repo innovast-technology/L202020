@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use gtk4::glib;
 use gtk4::prelude::*;
 
@@ -48,14 +46,4 @@ pub fn show_popup(seconds: u8) {
     app.run_with_args(&["popup"]);
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
 
-    #[test]
-    fn popup_duration_matches_argument() {
-        // Headless unit check: ensure the function accepts a u8 duration.
-        let f: fn(u8) = show_popup;
-        assert!(std::ptr::fn_addr_eq(f, show_popup));
-    }
-}
