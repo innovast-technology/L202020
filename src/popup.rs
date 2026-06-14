@@ -1,5 +1,12 @@
+use gdk4::prelude::*;
 use gtk4::glib;
 use gtk4::prelude::*;
+
+fn beep() {
+    if let Some(display) = gdk4::Display::default() {
+        display.beep();
+    }
+}
 
 /// Show a small popup window with a 20-second countdown.
 pub fn show_popup(seconds: u8) {
@@ -8,6 +15,8 @@ pub fn show_popup(seconds: u8) {
         .build();
 
     app.connect_activate(move |app| {
+        beep();
+
         let window = gtk4::ApplicationWindow::builder()
             .application(app)
             .title("20-20-20 Reminder")
@@ -33,6 +42,7 @@ pub fn show_popup(seconds: u8) {
                 if let Some(window) = window_weak.upgrade() {
                     window.close();
                 }
+                beep();
                 return glib::ControlFlow::Break;
             }
             *guard -= 1;
