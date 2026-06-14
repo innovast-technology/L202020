@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/example/20-20-20-popup"
 
 [[bin]]
-name = "20-20-20-popup"
+name = "twenty-twenty-twenty-popup"
 path = "src/main.rs"
 
 [[bin]]
