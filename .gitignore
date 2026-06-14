@@ -1,0 +1,23 @@
+# Rust
+target/
+debug/
+release/
+*.rs.bk
+*.rlib
+*.prof*
+Cargo.lock
+
+# IDEs / editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs / env
+*.log
+.env*
+
+# OS files
+.DS_Store
+Thumbs.db
