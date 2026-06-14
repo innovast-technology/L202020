@@ -11,10 +11,6 @@ repository = "https://github.com/example/20-20-20-popup"
 name = "twenty-twenty-twenty-popup"
 path = "src/main.rs"
 
-[[bin]]
-name = "popup"
-path = "src/popup.rs"
-
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 gtk4 = { version = "0.9", features = ["v4_6"] }
