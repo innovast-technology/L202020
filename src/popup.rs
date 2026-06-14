@@ -45,7 +45,7 @@ pub fn show_popup(seconds: u8) {
         });
     });
 
-    app.run_with_args(&[std::ffi::OsString::from("popup")]);
+    app.run_with_args(&["popup"]);
 }
 
 #[cfg(test)]

@@ -1,3 +1,4 @@
+use std::io;
 use thiserror::Error;
 
 #[derive(Error, Debug)]
@@ -12,6 +13,8 @@ pub enum AppError {
     Timer(String),
     #[error("GUI error: {0}")]
     Gui(String),
+    #[error("IO error: {0}")]
+    Io(#[from] io::Error),
 }
 
 pub type Result<T> = std::result::Result<T, AppError>;
