@@ -11,8 +11,9 @@ pub enum TimerState {
 
 /// Runtime state for the reminder scheduler.
 pub struct ReminderTimer {
+    pub
     config: AppConfig,
-    state: TimerState,
+    pub state: TimerState,
 }
 
 impl ReminderTimer {
