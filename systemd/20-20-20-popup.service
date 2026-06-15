@@ -6,6 +6,7 @@ Type=simple
 ExecStart=%h/.cargo/bin/twenty-twenty-twenty-popup daemon
 Restart=on-failure
 RestartSec=5
+Environment=MESA_LOG_LEVEL=error
 
 [Install]
 WantedBy=default.target
