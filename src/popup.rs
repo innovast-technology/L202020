@@ -5,15 +5,6 @@ use std::io::Write;
 
 const BEEP_WAV: &[u8] = include_bytes!("../assets/beep.wav");
 
-fn notify(title: &str, body: &str) {
-    let _ = Command::new("notify-send")
-        .arg("--urgency=critical")
-        .arg("--app-name=20-20-20")
-        .arg(title)
-        .arg(body)
-        .spawn();
-}
-
 fn play_sound() {
     let Ok(mut tmp) = tempfile::NamedTempFile::new() else {
         return;
@@ -39,10 +30,6 @@ pub fn show_popup(seconds: u8) {
         .build();
 
     app.connect_activate(move |app| {
-        notify(
-            "20-20-20 Reminder",
-            &format!("Look 20 feet away for {} seconds", seconds),
-        );
         play_sound();
 
         let window = gtk4::ApplicationWindow::builder()
@@ -67,7 +54,6 @@ pub fn show_popup(seconds: u8) {
         glib::timeout_add_seconds_local(1, move || {
             let mut guard = remaining.lock().unwrap();
             if *guard == 0 {
-                notify("20-20-20", "Break is over, focus on your screen again.");
                 play_sound();
                 if let Some(window) = window_weak.upgrade() {
                     window.close();
