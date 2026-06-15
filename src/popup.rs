@@ -20,8 +20,8 @@ fn play_sound() {
     };
     let _ = tmp.write_all(BEEP_WAV);
     let path = tmp.into_temp_path();
-    let _ = Command::new("aplay")
-        .arg("-q")
+    let _ = Command::new("paplay")
+        .arg("--volume=5000")
         .arg(path.to_str().unwrap_or_default())
         .spawn();
 }
