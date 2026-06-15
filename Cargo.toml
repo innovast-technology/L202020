@@ -14,7 +14,6 @@ path = "src/main.rs"
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 gtk4 = { version = "0.9", features = ["v4_6"] }
-gdk4 = { version = "0.9", features = ["v4_6"] }
 clap = { version = "4", features = ["derive"] }
 anyhow = "1"
 thiserror = "1"
