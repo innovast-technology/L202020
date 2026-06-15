@@ -1,6 +1,9 @@
 use gtk4::glib;
 use gtk4::prelude::*;
 use std::process::Command;
+use std::io::Write;
+
+const BEEP_WAV: &[u8] = include_bytes!("../assets/beep.wav");
 
 fn notify(title: &str, body: &str) {
     let _ = Command::new("notify-send")
@@ -12,11 +15,14 @@ fn notify(title: &str, body: &str) {
 }
 
 fn play_sound() {
-    let _ = Command::new("canberra-gtk-play")
-        .arg("-d")
-        .arg("20-20-20-popup")
-        .arg("-i")
-        .arg("bell")
+    let Ok(mut tmp) = tempfile::NamedTempFile::new() else {
+        return;
+    };
+    let _ = tmp.write_all(BEEP_WAV);
+    let path = tmp.into_temp_path();
+    let _ = Command::new("aplay")
+        .arg("-q")
+        .arg(path.to_str().unwrap_or_default())
         .spawn();
 }
 
