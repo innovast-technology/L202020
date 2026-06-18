@@ -10,17 +10,15 @@ fn play_sound() {
         return;
     };
     let _ = tmp.write_all(BEEP_WAV);
-    let path = tmp.into_temp_path();
+    let path = tmp.into_temp_path().keep().unwrap_or_default();
 
-    let _ = Command::new("paplay")
-        .arg("--volume=5000")
-        .arg(path.to_str().unwrap_or_default())
-        .spawn();
-
-    let _ = Command::new("aplay")
-        .arg("-q")
-        .arg(path.to_str().unwrap_or_default())
-        .spawn();
+    std::thread::spawn(move || {
+        let _ = Command::new("aplay")
+            .arg("-q")
+            .arg(&path)
+            .status();
+        let _ = std::fs::remove_file(&path);
+    });
 }
 
 /// Show a small popup window with a 20-second countdown.
@@ -51,7 +49,18 @@ pub fn show_popup(seconds: u8) {
         let label_weak = label.downgrade();
         let window_weak = window.downgrade();
 
+        let elapsed = std::sync::Arc::new(std::sync::Mutex::new(0u8));
+        let elapsed_clone = elapsed.clone();
+
         glib::timeout_add_seconds_local(1, move || {
+            {
+                let mut e = elapsed_clone.lock().unwrap();
+                *e += 1;
+                if *e <= 2 {
+                    return glib::ControlFlow::Continue;
+                }
+            }
+
             let mut guard = remaining.lock().unwrap();
             if *guard == 0 {
                 play_sound();
@@ -70,5 +79,3 @@ pub fn show_popup(seconds: u8) {
 
     app.run_with_args(&["popup"]);
 }
-
-
