@@ -1,0 +1,12 @@
+[Unit]
+Description=20-20-20 eye-care reminder popup
+
+[Service]
+Type=simple
+ExecStart=%h/.cargo/bin/twenty-twenty-twenty-popup daemon
+Restart=on-failure
+RestartSec=5
+Environment=MESA_LOG_LEVEL=error
+
+[Install]
+WantedBy=default.target

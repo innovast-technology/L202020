@@ -1,0 +1,81 @@
+use gtk4::glib;
+use gtk4::prelude::*;
+use std::process::Command;
+use std::io::Write;
+
+const BEEP_WAV: &[u8] = include_bytes!("../assets/beep.wav");
+
+fn play_sound() {
+    let Ok(mut tmp) = tempfile::NamedTempFile::new() else {
+        return;
+    };
+    let _ = tmp.write_all(BEEP_WAV);
+    let path = tmp.into_temp_path().keep().unwrap_or_default();
+
+    std::thread::spawn(move || {
+        let _ = Command::new("aplay")
+            .arg("-q")
+            .arg(&path)
+            .status();
+        let _ = std::fs::remove_file(&path);
+    });
+}
+
+/// Show a small popup window with a 20-second countdown.
+pub fn show_popup(seconds: u8) {
+    let app = gtk4::Application::builder()
+        .application_id("com.example.twenty_twenty_twenty_popup")
+        .build();
+
+    app.connect_activate(move |app| {
+        play_sound();
+
+        let window = gtk4::ApplicationWindow::builder()
+            .application(app)
+            .title("20-20-20 Reminder")
+            .default_width(320)
+            .default_height(160)
+            .build();
+
+        let label = gtk4::Label::builder()
+            .label(format!("Look 20 feet away for {} seconds", seconds))
+            .build();
+        label.add_css_class("title-2");
+
+        window.set_child(Some(&label));
+        window.present();
+
+        let remaining = std::sync::Arc::new(std::sync::Mutex::new(seconds));
+        let label_weak = label.downgrade();
+        let window_weak = window.downgrade();
+
+        let elapsed = std::sync::Arc::new(std::sync::Mutex::new(0u8));
+        let elapsed_clone = elapsed.clone();
+
+        glib::timeout_add_seconds_local(1, move || {
+            {
+                let mut e = elapsed_clone.lock().unwrap();
+                *e += 1;
+                if *e < 2 {
+                    return glib::ControlFlow::Continue;
+                }
+            }
+
+            let mut guard = remaining.lock().unwrap();
+            if *guard == 0 {
+                play_sound();
+                if let Some(window) = window_weak.upgrade() {
+                    window.close();
+                }
+                return glib::ControlFlow::Break;
+            }
+            *guard -= 1;
+            if let Some(label) = label_weak.upgrade() {
+                label.set_label(&format!("Look 20 feet away for {} seconds", *guard));
+            }
+            glib::ControlFlow::Continue
+        });
+    });
+
+    app.run_with_args(&["popup"]);
+}
