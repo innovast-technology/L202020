@@ -56,7 +56,7 @@ pub fn show_popup(seconds: u8) {
             {
                 let mut e = elapsed_clone.lock().unwrap();
                 *e += 1;
-                if *e <= 2 {
+                if *e < 2 {
                     return glib::ControlFlow::Continue;
                 }
             }

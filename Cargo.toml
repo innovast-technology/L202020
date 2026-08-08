@@ -19,6 +19,7 @@ anyhow = "1"
 thiserror = "1"
 dirs = "5"
 tempfile = "3"
+libc = "0.2"
 
 [dev-dependencies]
 tokio-test = "0.4"

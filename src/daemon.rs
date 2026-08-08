@@ -20,7 +20,8 @@ impl Daemon {
     pub fn new(config: AppConfig, lock_path: PathBuf) -> Result<Self> {
         if lock_path.exists() {
             let contents = fs::read_to_string(&lock_path).ok().unwrap_or_default();
-            if !contents.is_empty() {
+            let pid = contents.trim().parse::<u32>().ok();
+            if let Some(pid) = pid && is_process_alive(pid) {
                 return Err(AppError::AlreadyRunning);
             }
         }
@@ -66,6 +67,16 @@ impl Daemon {
     }
 }
 
+#[cfg(unix)]
+fn is_process_alive(pid: u32) -> bool {
+    unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
+}
+
+#[cfg(not(unix))]
+fn is_process_alive(_pid: u32) -> bool {
+    true
+}
+
 impl Drop for Daemon {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.lock_path);
@@ -80,9 +91,27 @@ mod tests {
     fn daemon_rejects_existing_lock_file() {
         let temp = tempfile::tempdir().unwrap();
         let lock = temp.path().join("test.lock");
-        fs::write(&lock, "1234").unwrap();
+
+        let mut child = std::process::Command::new("sleep")
+            .arg("60")
+            .spawn()
+            .unwrap();
+        let pid = child.id();
+        fs::write(&lock, pid.to_string()).unwrap();
+
         let daemon = Daemon::new(AppConfig::default(), lock);
+        let _ = child.kill();
         assert!(matches!(daemon, Err(AppError::AlreadyRunning)));
+    }
+
+    #[test]
+    fn daemon_overwrites_stale_lock_file() {
+        let temp = tempfile::tempdir().unwrap();
+        let lock = temp.path().join("test.lock");
+        fs::write(&lock, "999999").unwrap();
+        let daemon = Daemon::new(AppConfig::default(), lock.clone());
+        assert!(daemon.is_ok());
+        assert!(lock.exists());
     }
 
     #[test]
